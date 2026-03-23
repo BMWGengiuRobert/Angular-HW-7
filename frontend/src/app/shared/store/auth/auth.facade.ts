@@ -1,8 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { loadCurrentUser, updateCurrentUser } from './auth.actions';
-import { selectAuthLoading, selectCurrentUser } from './auth.selectors';
+import { loadCurrentUser, login, logout, register, updateCurrentUser } from './auth.actions';
+import { selectAuthError, selectAuthLoading, selectCurrentUser, selectIsAuthenticated } from './auth.selectors';
 import { User } from '../../models/user.model';
+import { LoginDto } from '../../dto/login.dto';
+import { RegisterDto } from '../../dto/register.dto';
 
 @Injectable({ providedIn: 'root' })
 export class AuthFacade {
@@ -10,6 +12,8 @@ export class AuthFacade {
 
   readonly currentUser$ = this.store.select(selectCurrentUser);
   readonly loading$ = this.store.select(selectAuthLoading);
+  readonly isAuthenticated$ = this.store.select(selectIsAuthenticated);
+  readonly error$ = this.store.select(selectAuthError);
 
   init(): void {
     this.store.dispatch(loadCurrentUser());
@@ -17,5 +21,17 @@ export class AuthFacade {
 
   updateUser(user: User): void {
     this.store.dispatch(updateCurrentUser({ user }));
+  }
+
+  login(credentials: LoginDto): void {
+    this.store.dispatch(login({ credentials }));
+  }
+
+  register(dto: RegisterDto): void {
+    this.store.dispatch(register({ dto }));
+  }
+
+  logout(): void {
+    this.store.dispatch(logout());
   }
 }

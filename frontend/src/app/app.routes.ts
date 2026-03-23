@@ -1,22 +1,50 @@
 import { Routes } from '@angular/router';
-import { NetworkTableComponent } from './shared/components/network-table/network-table.component';
-import { ProfileComponent } from './shared/components/profile/profile.component';
-import { SettingsComponent } from './shared/components/settings/settings.component';
+import { unAuthGuard } from './shared/guards/unauth.guard';
+import { authGuard } from './shared/guards/auth.guard';
 
 export const routes: Routes = [
+    // {
+    //     path: 'login',
+    //     loadComponent: () =>
+    //     canActivate: [unAuthGuard]
+    // },
+    // {
+    //     path: 'register',
+    //     loadComponent: () =>
+    //     canActivate: [unAuthGuard]
+    // },
     {
-        path: '', component: NetworkTableComponent,
+        path: 'network',
+        loadComponent: () => import('./shared/components/network-table/network-table.component').then(m => m.NetworkTableComponent),
+        canActivate: [authGuard]
     },
     {
-        path: 'network', component: NetworkTableComponent
+        path: 'companies',
+        loadComponent: () => import('./shared/components/companies-table/companies-table.component').then(m => m.CompaniesTableComponent),
+        canActivate: [authGuard]
     },
     {
-        path: 'profile/:userId', component : ProfileComponent
+        path: 'jobs',
+        loadComponent: () => import('./shared/components/jobs-table/jobs-table.component').then(m => m.JobsTableComponent),
+        canActivate: [authGuard]
     },
     {
-        path:'settings', component:SettingsComponent
+        path: 'profile/:userId',
+        loadComponent: () => import('./shared/components/profile/profile.component').then(m => m.ProfileComponent),
+        canActivate: [authGuard]
     },
     {
-        path: '**', redirectTo: ''
+        path: 'settings',
+        loadComponent: () => import('./shared/components/settings/settings.component').then(m => m.SettingsComponent),
+        canActivate: [authGuard]
+    },
+    {
+        path: '',
+        redirectTo: 'network',
+        pathMatch: 'full'
+    },
+    {
+        path: '**',
+        redirectTo: 'network'
     }
 ];

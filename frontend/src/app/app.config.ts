@@ -24,6 +24,9 @@ import { UiEffects } from './shared/store/ui/ui.effects';
 import { USER_TABLE_FEATURE_KEY } from './shared/store/user-table/user-table.selectors';
 import { userTableReducer } from './shared/store/user-table/user-table.reducer';
 import { UserTableEffects } from './shared/store/user-table/user-table.effects';
+import { take } from 'rxjs/internal/operators/take';
+import { filter } from 'rxjs/internal/operators/filter';
+import { AuthFacade } from './shared/store/auth/auth.facade';
 
 const icons = [
   { name: 'angular-custom', svg: angularIcon },
@@ -45,13 +48,14 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     provideCustomIcons(),
+    provideAuthInitialization(),
     provideStore({
       [AUTH_FEATURE_KEY]: authReducer,
       [UI_FEATURE_KEY]: uiReducer,
       [USER_TABLE_FEATURE_KEY]: userTableReducer
     }),
     provideEffects(AuthEffects, UiEffects, UserTableEffects),
-    provideStoreDevtools({ maxAge: 25, logOnly: false })
+    provideStoreDevtools({ maxAge: 25, logOnly: false })  
   ],
 };
 
@@ -63,5 +67,19 @@ export function provideCustomIcons() {
       iconRegistry.addSvgIconLiteral(icon.name,
         sanitizer.bypassSecurityTrustHtml(icon.svg));
     });
+  });
+}
+
+export function provideAuthInitialization() {
+  return provideAppInitializer(() => {
+    const authFacade = inject(AuthFacade);
+    authFacade.init();
+
+    // The function completes when this observable completes
+    // meaning the logic in the auth store sets "isAuthInitialized" to true
+    return authFacade.isAuthenticated$.pipe(
+      filter((isAuthenticated: boolean) => isAuthenticated === true),
+      take(1)
+    );
   });
 }
