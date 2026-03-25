@@ -17,6 +17,10 @@ export const updateCurrentUser = createAction(
   '[Auth] Update Current User',
   props<{ user: User }>(),
 );
+export const updateCurrentUserFailure = createAction(
+  '[Auth] Update Current User Failure',
+  props<{ error: string }>(),
+);
 
 // Login Actions
 export const login = createAction(

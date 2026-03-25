@@ -13,7 +13,9 @@ import {
   logout,
   register,
   registerFailure,
-  registerSuccess
+  registerSuccess,
+  updateCurrentUser,
+  updateCurrentUserFailure
 } from './auth.actions';
 import { User___Service } from '../../services/user.service';
 import { AuthService } from '../../services/auth.service';
@@ -29,7 +31,7 @@ export class AuthEffects {
   loadCurrentUser$ = createEffect(() => this.actions$.pipe(
     ofType(loadCurrentUser),
     switchMap(() => {
-      const token = localStorage.getItem('access_token');
+      const token = sessionStorage.getItem('accessToken');
       if (!token) return of(loadCurrentUserFailure({ error: 'No token' }));
 
       try {
@@ -69,6 +71,7 @@ export class AuthEffects {
       ofType(loginSuccess),
       tap(({ accessToken }) => {
         sessionStorage.setItem('accessToken', accessToken);
+        this.router.navigate(['/network']);
       }),
       map(() => loadCurrentUser()),
     ),
@@ -102,5 +105,20 @@ export class AuthEffects {
         this.router.navigate(['/login']);
       }),
     ), { dispatch: false }
+  );
+
+  updateCurrentUser$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(updateCurrentUser),
+      switchMap(({ user }) =>
+        this.usersService.updateUser(user.id, user).pipe(
+          catchError(error => {
+            console.error('Failed to update user', error);
+            return of(updateCurrentUserFailure({ error: error.message }));
+          })
+        )
+      )
+    ),
+    { dispatch: false }
   );
 }

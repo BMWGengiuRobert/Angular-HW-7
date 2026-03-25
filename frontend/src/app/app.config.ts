@@ -8,7 +8,8 @@ import {
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { authInterceptor } from './shared/interceptors/auth.interceptor';
 import { angularIcon, cssIcon, gitIcon, htmlIcon, javascriptIcon, nestjsIcon, nodejsIcon, rxjsIcon, sqlIcon, typescriptIcon } from './shared/assets/icons';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -46,7 +47,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withInterceptors([authInterceptor])),
     provideCustomIcons(),
     provideAuthInitialization(),
     provideStore({
@@ -55,7 +56,7 @@ export const appConfig: ApplicationConfig = {
       [USER_TABLE_FEATURE_KEY]: userTableReducer
     }),
     provideEffects(AuthEffects, UiEffects, UserTableEffects),
-    provideStoreDevtools({ maxAge: 25, logOnly: false })  
+    provideStoreDevtools({ maxAge: 25, logOnly: false })
   ],
 };
 
@@ -77,8 +78,8 @@ export function provideAuthInitialization() {
 
     // The function completes when this observable completes
     // meaning the logic in the auth store sets "isAuthInitialized" to true
-    return authFacade.isAuthenticated$.pipe(
-      filter((isAuthenticated: boolean) => isAuthenticated === true),
+    return authFacade.isAuthInitialized$.pipe(
+      filter((isAuthInitialized: boolean) => isAuthInitialized === true),
       take(1)
     );
   });

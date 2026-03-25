@@ -23,11 +23,13 @@ export const authReducer = createReducer(
     ...state,
     currentUser: user,
     loading: false,
+    isInitialized: true,
   })),
   on(loadCurrentUserFailure, (state, { error }) => ({
     ...state,
     loading: false,
     error,
+    isInitialized: true,
   })),
   on(updateCurrentUser, (state, { user }) => ({
     ...state,

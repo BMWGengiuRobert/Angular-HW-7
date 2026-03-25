@@ -3,16 +3,16 @@ import { unAuthGuard } from './shared/guards/unauth.guard';
 import { authGuard } from './shared/guards/auth.guard';
 
 export const routes: Routes = [
-    // {
-    //     path: 'login',
-    //     loadComponent: () =>
-    //     canActivate: [unAuthGuard]
-    // },
-    // {
-    //     path: 'register',
-    //     loadComponent: () =>
-    //     canActivate: [unAuthGuard]
-    // },
+    {
+        path: 'login',
+        loadComponent: () => import('./shared/components/login/login.component').then(m => m.LoginComponent),
+        canActivate: [unAuthGuard]
+    },
+    {
+        path: 'register',
+        loadComponent: () => import('./shared/components/register/register.component').then(m => m.RegisterComponent),
+        canActivate: [unAuthGuard]
+    },
     {
         path: 'network',
         loadComponent: () => import('./shared/components/network-table/network-table.component').then(m => m.NetworkTableComponent),

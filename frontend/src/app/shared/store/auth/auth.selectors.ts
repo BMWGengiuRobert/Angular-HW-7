@@ -12,3 +12,7 @@ export const selectIsAuthenticated = createSelector(
     selectAuthState,
     (s) => !!s.accessToken,
 );
+export const selectIsAuthInitialized = createSelector(
+    selectAuthState,
+    (s) => s.isInitialized,
+);

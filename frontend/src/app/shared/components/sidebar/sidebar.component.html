@@ -43,9 +43,17 @@
         </div>
         }
 
-        <button mat-stroked-button color="warn" (click)="logout()">
-            <mat-icon>logout</mat-icon> Logout
-        </button>
+        <div class="logout-container">
+            @if(isCollapsed) {
+            <button mat-icon-button color="primary" (click)="logout()">
+                <mat-icon>logout</mat-icon>
+            </button>
+            } @else {
+            <button mat-stroked-button color="primary" (click)="logout()">
+                <mat-icon>logout</mat-icon> Logout
+            </button>
+            }
+        </div>
 
         <button class="toggle-btn" mat-icon-button (click)="toggleSidebar()">
             <mat-icon>{{ isCollapsed ? 'chevron_right' : 'chevron_left' }}</mat-icon>
